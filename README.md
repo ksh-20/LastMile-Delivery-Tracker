@@ -7,26 +7,31 @@ A high-performance, full-stack last-mile delivery management platform engineered
 ## 🌟 Key Features
 
 ### 1. Dynamic Rate Calculation Engine (Zero Hardcoding)
+
 - **Volumetric Weight Billing**: Automatically calculates $(L \times W \times H) / 5000$ and bills on the higher of actual vs volumetric weight.
 - **B2B vs B2C Rate Cards**: Fully admin-configurable base weight thresholds, base rates, incremental per-kg rates, and intra-zone vs inter-zone multipliers.
 - **Configurable COD Surcharges**: Flat and percentage fee rules with minimum fee floors per order type.
 - **Pre-Confirmation Quote**: Full pricing breakdown generated dynamically before customer confirms order.
 
 ### 2. Two-Tier Intelligent Driver Auto-Assignment
+
 - **Tier 1 (Zone Constraint)**: Filters online delivery partners (`AVAILABLE`) within the shipment's pickup zone with capacity (`active_orders < max_capacity`).
 - **Tier 2 (Geodesic Proximity)**: Calculates great-circle distance using the **Haversine formula** from the agent's real-time GPS coordinates to the pickup location, picking the nearest optimal agent.
 - **Cross-Zone Overflow**: Gracefully falls back to nearest available adjacent agents if the primary zone has no free drivers.
 
 ### 3. Real-Time GPS Telemetry & Built-In Simulator
+
 - **Live Geolocation Streaming**: Supports HTML5 browser Geolocation API for real-time mobile tracking.
 - **Interactive GPS Simulator**: On-screen directional nudge pad, step controls, and organic route simulation allowing instant evaluation without requiring mobile hardware.
 
 ### 4. Resilient Failed Delivery & Reschedule Lifecycle
+
 - **Status Flagging**: Drivers record structured failure reasons and proof notes.
 - **Customer Notifications**: Real-time email dispatched with a direct self-service rescheduling link.
 - **Reschedule State Machine**: Customer selects a new date and delivery slot; system increments `attempt_count`, resets status to `RESCHEDULED`, and re-triggers auto-dispatch for the new attempt.
 
 ### 5. Multi-Role Portals & 1-Click Persona Switcher
+
 - **Customer Portal**: Rate estimator, booking wizard, order history, and tracking.
 - **Agent Portal**: Availability toggle, live GPS broadcaster, active delivery queue, and step-by-step status transitions.
 - **Admin Portal**: Executive KPI dashboards, manual and auto-dispatch controls, status override with audit logging, zone/pincode CRUD, rate card configurator, and live fleet radar map.
@@ -36,13 +41,13 @@ A high-performance, full-stack last-mile delivery management platform engineered
 
 ## 🛠️ Technology Stack
 
-| Layer | Technology |
-|---|---|
-| **Backend** | Python 3.11+, FastAPI, SQLAlchemy 2.0, Pydantic v2, PyJWT, Passlib (Bcrypt) |
-| **Frontend** | React 18, Vite, TailwindCSS, Lucide Icons, Leaflet / React-Leaflet, Axios |
-| **Database** | PostgreSQL (Production) / SQLite (Zero-config local fallback) |
-| **Notifications** | Gmail SMTP (Real TLS dispatch + simulated logging fallback) |
-| **Deployment** | Railway all-in-one / Render |
+| Layer             | Technology                                                                  |
+| ----------------- | --------------------------------------------------------------------------- |
+| **Backend**       | Python 3.11+, FastAPI, SQLAlchemy 2.0, Pydantic v2, PyJWT, Passlib (Bcrypt) |
+| **Frontend**      | React 18, Vite, TailwindCSS, Lucide Icons, Leaflet / React-Leaflet, Axios   |
+| **Database**      | PostgreSQL                                                                  |
+| **Notifications** | Gmail SMTP (Real TLS dispatch + simulated logging fallback)                 |
+| **Deployment**    | Railway                                                                     |
 
 ---
 
@@ -52,18 +57,18 @@ A high-performance, full-stack last-mile delivery management platform engineered
 LastMile/
 ├── backend/
 │   ├── app/
-│   │   ├── api/                 # REST API endpoints (auth, orders, agents, admin, tracking)
+│   │   ├── api/                 # REST API endpoints
 │   │   ├── core/                # Config, database session, JWT security
 │   │   ├── models/              # SQLAlchemy database models
 │   │   ├── schemas/             # Pydantic request/response schemas
 │   │   ├── services/            # Pricing engine, auto-assigner, seed data, notifications
-│   │   └── main.py              # FastAPI application entrypoint
+│   │   └── main.py              # FastAPI app entrypoint
 │   ├── requirements.txt         # Python dependencies
-│   └── .env.example             # Backend environment template
+│   └── .env.example             # Backend environment variables
 ├── frontend/
 │   ├── src/
 │   │   ├── api/                 # Axios client
-│   │   ├── components/          # Reusable UI (OrderMap, Stepper, GPS Simulator, Quote Widget)
+│   │   ├── components/          # Reusable UI Components
 │   │   ├── context/             # AuthContext with 1-click persona switcher
 │   │   ├── pages/               # Multi-role portals & public tracking
 │   │   ├── App.jsx              # Role-protected routes
@@ -71,8 +76,8 @@ LastMile/
 │   ├── package.json
 │   ├── tailwind.config.js
 │   └── vite.config.js
-├── system_design.md             # 800-word System Design Write-up
-├── Procfile                     # Railway / Render Procfile
+├── system_design.md             # System Design Guide
+├── Procfile                     # Railway Procfile
 ├── railway.json                 # Railway deployment config
 └── README.md                    # Documentation
 ```
@@ -82,78 +87,67 @@ LastMile/
 ## 🚀 Quickstart Guide
 
 ### Prerequisites
+
 - Python 3.10+
 - Node.js 18+ and npm
 
 ### 1. Backend Setup
 
 ```bash
-# Navigate to backend directory
 cd backend
-
-# Create virtual environment
 python -m venv venv
-
-# Activate virtual environment
-# On Windows (PowerShell):
 .\venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-# Install dependencies
 pip install -r requirements.txt
-
-# (Optional) Configure .env from .env.example
 cp .env.example .env
-
-# Start FastAPI server (Database tables & demo seed data initialize automatically!)
 uvicorn app.main:app --reload --port 8000
 ```
+
 - API Swagger Documentation: `http://localhost:8000/docs`
 - Health Check: `http://localhost:8000/health`
 
 ### 2. Frontend Setup
 
 ```bash
-# In a new terminal, navigate to frontend directory
 cd frontend
-
-# Install npm dependencies
 npm install
-
-# Start Vite dev server
 npm run dev
 ```
+
 - Web Application: `http://localhost:5173`
 
 ---
 
 ## 👤 Pre-Seeded Demo Accounts (1-Click Switcher Available in UI)
 
-| Role | Email | Password | Details |
-|---|---|---|---|
-| **System Admin** | `admin@lastmile.com` | `Admin@123` | Full control, tariff CRUD, live fleet radar |
-| **Delivery Agent** | `agent.rahul@lastmile.com` | `Agent@123` | Zone Central, GPS broadcaster & order transitions |
-| **Customer (B2C)** | `customer.b2c@example.com` | `Customer@123` | Aditi Sharma, retail booking & tracking |
-| **Customer (B2B)** | `business.corp@enterprise.com` | `Customer@123` | NexGen Electronics, bulk shipping |
+| Role               | Email                          | Password       | Details                                           |
+| ------------------ | ------------------------------ | -------------- | ------------------------------------------------- |
+| **System Admin**   | `admin@lastmile.com`           | `Admin@123`    | Full control, tariff CRUD, live fleet radar       |
+| **Delivery Agent** | `agent.rahul@lastmile.com`     | `Agent@123`    | Zone Central, GPS broadcaster & order transitions |
+| **Customer (B2C)** | `customer.b2c@example.com`     | `Customer@123` | Aditi Sharma, retail booking & tracking           |
+| **Customer (B2B)** | `business.corp@enterprise.com` | `Customer@123` | NexGen Electronics, bulk shipping                 |
 
 ---
 
 ## 📐 Rate Calculation Engine Explanation
 
 ### 1. Volumetric Weight Formula
+
 $$\text{Volumetric Weight (kg)} = \frac{\text{Length (cm)} \times \text{Width (cm)} \times \text{Height (cm)}}{5000}$$
 
 ### 2. Chargeable Weight
+
 $$\text{Chargeable Weight} = \max(\text{Actual Weight}, \text{Volumetric Weight})$$
 
 ### 3. Shipping Fee Calculation
+
 $$\text{Shipping Fee} = \text{Base Rate} + \left\lceil \max(0, \text{Chargeable Weight} - \text{Base Weight}) \right\rceil \times \text{Additional Per Kg Rate}$$
 
 ### 4. Cash on Delivery (COD) Fee
+
 $$\text{COD Fee} = \max(\text{Flat Surcharge} + (\text{Shipping Fee} \times \text{Percentage Surcharge}), \text{Minimum Fee Floor})$$
 
 ### Example Calculation:
+
 - Package: $60 \times 40 \times 30\text{ cm}$, Actual Weight: $12.0\text{ kg}$, Order: B2B Inter-Zone, Mode: COD
 - Volumetric: $(60 \times 40 \times 30) / 5000 = 14.4\text{ kg}$
 - Chargeable: $\max(12.0, 14.4) = 14.4\text{ kg}$
@@ -168,11 +162,13 @@ $$\text{COD Fee} = \max(\text{Flat Surcharge} + (\text{Shipping Fee} \times \tex
 ## 📡 REST API Reference
 
 ### Authentication
+
 - `POST /api/auth/register` — Register a customer or delivery agent account.
 - `POST /api/auth/login` — Login with credentials, returns JWT bearer token.
 - `POST /api/auth/me` — Retrieve current authenticated profile.
 
 ### Orders & Pricing
+
 - `POST /api/orders/quote` — Compute dynamic rate breakdown (volumetric weight, chargeable weight, zone rate, COD fee).
 - `POST /api/orders` — Create new delivery shipment with automatic zone detection and initial auto-dispatch attempt.
 - `GET /api/orders` — List orders with filters (`status`, `zone_id`, `agent_id`, `order_type`, `search`).
@@ -183,6 +179,7 @@ $$\text{COD Fee} = \max(\text{Flat Surcharge} + (\text{Shipping Fee} \times \tex
 - `POST /api/orders/{id}/assign` — Manually assign a delivery agent.
 
 ### Delivery Agents & Telemetry
+
 - `GET /api/agents/me` — Get agent profile, zone, and capacity load.
 - `POST /api/agents/me/location` — Stream real-time GPS coordinates (lat/lng) and active timestamp.
 - `POST /api/agents/me/status` — Toggle availability (`AVAILABLE`, `BUSY`, `OFFLINE`).
@@ -190,6 +187,7 @@ $$\text{COD Fee} = \max(\text{Flat Surcharge} + (\text{Shipping Fee} \times \tex
 - `GET /api/agents/all` — Get all delivery partners for live map view (Admin).
 
 ### Administration & Tariff Rules
+
 - `GET /api/admin/kpis` — Executive KPI metrics (revenue, active deliveries, success rate).
 - `GET/POST/PUT/DELETE /api/admin/zones` — Zone configuration CRUD.
 - `GET/POST/PUT/DELETE /api/admin/areas` — Pincode and area mapping CRUD.
@@ -197,6 +195,7 @@ $$\text{COD Fee} = \max(\text{Flat Surcharge} + (\text{Shipping Fee} \times \tex
 - `GET/PUT /api/admin/cod-surcharges/{order_type}` — COD surcharge configurator.
 
 ### Public Tracking
+
 - `GET /api/tracking/{tracking_number}` — Public shipment lookup with full stepper, live map coordinates, and immutable audit logs.
 
 ---
@@ -295,9 +294,8 @@ erDiagram
 
 ---
 
-## ☁️ Deployment Guide (Railway / Render)
+## ☁️ Deployment Guide (Railway)
 
-### Railway All-In-One Deployment
 1. Create a new project on [Railway.app](https://railway.app).
 2. Provision a **PostgreSQL** database.
 3. Deploy this repository:
