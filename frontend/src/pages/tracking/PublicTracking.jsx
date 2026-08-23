@@ -42,7 +42,7 @@ export default function PublicTracking() {
       fetchTracking(trackingNumber);
     } else {
       // Default demo tracking number for instant preview
-      fetchTracking('TRK-2026-DEL101');
+      fetchTracking('TRK-2026-IND101');
     }
   }, [trackingNumber]);
 
@@ -95,7 +95,7 @@ export default function PublicTracking() {
         {/* Quick Demo AWB Chips */}
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-400 pt-1">
           <span>Try Demo AWBs:</span>
-          {['TRK-2026-DEL101', 'TRK-2026-DEL202', 'TRK-2026-DEL303'].map((demoAwb) => (
+          {['TRK-2026-IND101', 'TRK-2026-IND202', 'TRK-2026-IND303'].map((demoAwb) => (
             <button
               key={demoAwb}
               type="button"

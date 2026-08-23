@@ -63,7 +63,7 @@ export default function LiveAgentMap() {
   const [agents, setAgents] = useState([]);
   const [selectedAgent, setSelectedAgent] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [mapCenter, setMapCenter] = useState([28.6139, 77.2090]);
+  const [mapCenter, setMapCenter] = useState([20.5937, 78.9629]);
 
   const fetchAgents = async () => {
     try {

@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Calculator, ArrowRight, Package, Scale, CreditCard, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Calculator, ArrowRight, Package, Scale, CreditCard, Sparkles, CheckCircle2, MapPin } from 'lucide-react';
 import api from '../api/client';
+
+const SAMPLE_INDIA_ROUTES = [
+  { label: 'Mumbai → Bengaluru (Inter-Zone)', pPin: '400001', dPin: '560001' },
+  { label: 'Delhi → Kolkata (Inter-Zone)', pPin: '110001', dPin: '700001' },
+  { label: 'Pune → Mumbai (Intra-Zone West)', pPin: '411001', dPin: '400051' },
+  { label: 'Chennai → Hyderabad (Inter-Zone)', pPin: '600001', dPin: '500081' },
+];
 
 export default function QuoteCalculatorWidget({ onApplyQuote, initialValues }) {
   const [form, setForm] = useState({
-    pickup_pincode: initialValues?.pickup_pincode || '110001',
-    drop_pincode: initialValues?.drop_pincode || '110016',
+    pickup_pincode: initialValues?.pickup_pincode || '400001',
+    drop_pincode: initialValues?.drop_pincode || '560001',
     length_cm: initialValues?.length_cm || 30,
     width_cm: initialValues?.width_cm || 20,
     height_cm: initialValues?.height_cm || 15,
@@ -51,47 +58,62 @@ export default function QuoteCalculatorWidget({ onApplyQuote, initialValues }) {
 
   return (
     <div className="glass-card rounded-2xl p-6 border border-slate-700/80 shadow-2xl">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-700/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-700/60">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center border border-brand-500/30">
             <Calculator className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white">Dynamic Rate Engine Calculator</h3>
-            <p className="text-xs text-slate-400">Instant volumetric weight & zone tariff estimator</p>
+            <h3 className="text-sm font-bold text-white">Pan-India Dynamic Rate Calculator</h3>
+            <p className="text-xs text-slate-400">Volumetric weight & nationwide zone tariff engine</p>
           </div>
         </div>
-        <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-brand-500/10 text-brand-300 border border-brand-500/30">
-          Live Pricing
+        <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-brand-500/10 text-brand-300 border border-brand-500/30 self-start sm:self-auto">
+          All India Pincodes
         </span>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Preset Route Chips */}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+        <span className="text-[11px] font-semibold text-slate-300">Quick Test Routes:</span>
+        {SAMPLE_INDIA_ROUTES.map((r) => (
+          <button
+            key={r.label}
+            type="button"
+            onClick={() => setForm({ ...form, pickup_pincode: r.pPin, drop_pincode: r.dPin })}
+            className="text-[10px] px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-brand-500/40 text-slate-300 hover:text-white transition"
+          >
+            {r.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Input Parameters */}
         <div className="space-y-3.5">
           {/* Pincodes */}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                Pickup Pincode
+                Pickup Pincode (India)
               </label>
               <input
                 type="text"
                 value={form.pickup_pincode}
                 onChange={(e) => setForm({ ...form, pickup_pincode: e.target.value })}
-                placeholder="110001"
+                placeholder="e.g. 400001"
                 className="w-full px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-xs font-mono focus:border-brand-500 focus:outline-none"
               />
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                Drop Pincode
+                Drop Pincode (India)
               </label>
               <input
                 type="text"
                 value={form.drop_pincode}
                 onChange={(e) => setForm({ ...form, drop_pincode: e.target.value })}
-                placeholder="110016"
+                placeholder="e.g. 560001"
                 className="w-full px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-xs font-mono focus:border-brand-500 focus:outline-none"
               />
             </div>
@@ -200,7 +222,7 @@ export default function QuoteCalculatorWidget({ onApplyQuote, initialValues }) {
           {loading ? (
             <div className="h-full flex items-center justify-center py-12 text-slate-400 text-xs gap-2">
               <span className="w-4 h-4 border-2 border-brand-400 border-t-transparent rounded-full animate-spin" />
-              <span>Calculating dynamic tariff...</span>
+              <span>Calculating dynamic tariff across India...</span>
             </div>
           ) : quote ? (
             <div className="space-y-3">
@@ -213,7 +235,7 @@ export default function QuoteCalculatorWidget({ onApplyQuote, initialValues }) {
                   </div>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${quote.is_intra_zone ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'}`}>
-                  {quote.is_intra_zone ? 'Intra-Zone' : 'Inter-Zone'}
+                  {quote.is_intra_zone ? 'Intra-Zone (Same Zone)' : 'Inter-Zone (Cross Zone)'}
                 </span>
               </div>
 

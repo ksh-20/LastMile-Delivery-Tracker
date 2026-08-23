@@ -1,12 +1,12 @@
 # Last-Mile Delivery Tracker - System Design Specification
 
 ## 1. Executive Summary & Architecture Overview
-The Last-Mile Delivery Management Platform is an end-to-end logistics platform designed to solve four core operational challenges: dynamic non-hardcoded pricing calculation, automated zone routing, intelligent geodesic driver auto-dispatch, and resilient failed-delivery recovery. The platform employs a decoupled service architecture consisting of a **FastAPI** backend with asynchronous request handling, a **PostgreSQL** relational database with immutable audit logs, and an interactive **React.js** frontend with real-time Leaflet telemetry.
+The Last-Mile Delivery Management Platform is an end-to-end logistics platform designed to solve four core operational challenges across India: dynamic non-hardcoded pricing calculation, automated nationwide zone routing, intelligent geodesic driver auto-dispatch, and resilient failed-delivery recovery. The platform employs a decoupled service architecture consisting of a **FastAPI** backend with asynchronous request handling, a **PostgreSQL** relational database with immutable audit logs, and an interactive **React.js** frontend with real-time Leaflet telemetry, deployed on **Render**.
 
 ---
 
 ## 2. Dynamic Rate Calculation Engine
-Logistics pricing requires flexible billing based on package volume, physical mass, customer tier (B2B vs B2C), spatial transit corridors, and payment collection surcharges. The platform eliminates hardcoded tariffs by querying active `RateCard` and `CODSurcharge` database models at runtime.
+Logistics pricing requires flexible billing based on package volume, physical mass, customer tier (B2B vs B2C), spatial transit corridors across Indian states, and payment collection surcharges. The platform eliminates hardcoded tariffs by querying active `RateCard` and `CODSurcharge` database models at runtime.
 
 ### Mathematical Formulation
 1. **Volumetric Weight Calculation**:
@@ -28,10 +28,11 @@ The breakdown is returned instantly via `/api/orders/quote` prior to order confi
 
 ---
 
-## 3. Zone Detection Approach
+## 3. Pan-India Zone Detection Approach
 Geographical area management separates physical addresses from tariff computations via an indexed postal matrix:
+- **Nationwide Zone Hierarchy**: Five macro logistics zones—**North** (Delhi, UP, RJ, PB, HR), **West** (MH, GJ, Goa), **South** (KA, TN, TS, AP, KL), **East** (WB, OD, BR, AS), and **Central** (MP, CG).
 - **Relational Domain Model**: The `ZoneArea` entity stores postal pincodes mapped to foreign-keyed `Zone` parent records alongside geographic center coordinates $(\text{lat}_c, \text{lng}_c)$.
-- **Lookup Resolution**: On order submission, the backend queries `ZoneArea` by pickup and drop pincodes. If a pincode exists in the registry, its associated `Zone` and coordinates are attached.
+- **Smart Postal Circle Prefix Matcher**: When any 6-digit Indian PIN code is submitted, the engine executes an exact database check, followed by a 2-digit India Post postal circle prefix rule and 1-digit macro region fallback. This guarantees automatic, seamless zone detection and coordinates resolution across all 28 states and 8 union territories of India.
 - **Intra vs Inter Classification**: If `pickup_zone_id == drop_zone_id`, the system tags the shipment as localized Intra-Zone; otherwise, it assigns Inter-Zone tariff matrices.
 
 ---
@@ -59,7 +60,7 @@ Physical distance on Earth is calculated using great-circle geometry:
 $$a = \sin^2\left(\frac{\Delta \phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\Delta \lambda}{2}\right)$$
 $$d = 2 R \cdot \operatorname{atan2}\left(\sqrt{a}, \sqrt{1-a}\right) \quad (R = 6371 \text{ km})$$
 
-Agent availability is updated in real time via browser Geolocation API streaming or the built-in GPS telemetry simulator.
+Agent availability is updated in real time via browser Geolocation API streaming or the built-in GPS telemetry simulator with quick city teleport across Indian metropolitan centers.
 
 ---
 

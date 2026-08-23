@@ -7,23 +7,26 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api"
     SECRET_KEY: str = os.getenv("SECRET_KEY", "super-secret-key-lastmile-production-jwt-2026")
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
-    DATABASE_URL: str = os.getenv("DATABASE_URL")
+    # Database: Supports SQLite for local run or PostgreSQL via DATABASE_URL on Render / Production
+    DATABASE_URL: Optional[str] = "sqlite:///./lastmile.db"
 
-    SMTP_HOST: str = os.getenv("SMTP_HOST", "smtp.gmail.com")
-    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
-    SMTP_USER: Optional[str] = os.getenv("SMTP_USER", "")
-    SMTP_PASSWORD: Optional[str] = os.getenv("SMTP_PASSWORD", "")
-    SMTP_FROM_EMAIL: Optional[str] = os.getenv("SMTP_FROM_EMAIL", "notifications@lastmiletracker.com")
-    SMTP_FROM_NAME: str = os.getenv("SMTP_FROM_NAME", "Last-Mile Express")
-    ENABLE_EMAIL_NOTIFICATIONS: bool = os.getenv("ENABLE_EMAIL_NOTIFICATIONS", "True").lower() in ("true", "1", "yes")
+    # SMTP Configuration for Gmail
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USER: Optional[str] = ""
+    SMTP_PASSWORD: Optional[str] = ""
+    SMTP_FROM_EMAIL: Optional[str] = "notifications@lastmiletracker.com"
+    SMTP_FROM_NAME: str = "Last-Mile Express"
+    ENABLE_EMAIL_NOTIFICATIONS: bool = True
 
-    FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173")
+    # Front-end URL for links in email notifications
+    FRONTEND_URL: str = "http://localhost:5173"
 
     @property
     def sync_database_url(self) -> str:
-        url = self.DATABASE_URL
+        url = self.DATABASE_URL or os.getenv("DATABASE_URL") or "sqlite:///./lastmile.db"
         if url.startswith("postgres://"):
             url = url.replace("postgres://", "postgresql://", 1)
         return url

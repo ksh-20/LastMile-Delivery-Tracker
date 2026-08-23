@@ -2,10 +2,63 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Package, MapPin, Scale, CreditCard, 
-  ArrowRight, Sparkles, CheckCircle2, AlertCircle, Calculator 
+  ArrowRight, Sparkles, CheckCircle2, AlertCircle, Calculator, Globe 
 } from 'lucide-react';
 import api from '../../api/client';
-import QuoteCalculatorWidget from '../../components/QuoteCalculatorWidget';
+
+const PAN_INDIA_PRESETS = [
+  {
+    name: 'Mumbai → Bengaluru (Inter-Zone B2C)',
+    pName: 'Aditi Sharma',
+    pPhone: '+91 9811122334',
+    pAddr: 'Flat 402, High Street, Fort',
+    pPin: '400001',
+    pLat: 18.9322,
+    pLng: 72.8347,
+    dName: 'Vikram Seth',
+    dPhone: '+91 9822200222',
+    dAddr: '100ft Road, 4th Block, Koramangala',
+    dPin: '560034',
+    dLat: 12.9352,
+    dLng: 77.6245,
+    l: 30, w: 25, h: 15, wt: 2.0,
+    oType: 'B2C', pType: 'PREPAID'
+  },
+  {
+    name: 'Delhi → Kolkata (Inter-Zone B2B Bulk)',
+    pName: 'Bharat Electronics HQ',
+    pPhone: '+91 9833300333',
+    pAddr: 'Block B, Connaught Place Logistics Node',
+    pPin: '110001',
+    pLat: 28.6304,
+    pLng: 77.2177,
+    dName: 'Eastern Telematics Enterprise',
+    dPhone: '+91 9844400444',
+    dAddr: 'Sector V, Salt Lake Electronics Complex',
+    dPin: '700091',
+    dLat: 22.5802,
+    dLng: 88.4357,
+    l: 70, w: 50, h: 40, wt: 22.0,
+    oType: 'B2B', pType: 'COD'
+  },
+  {
+    name: 'Pune → Mumbai (Intra-Zone West)',
+    pName: 'Deccan Craft Studio',
+    pPhone: '+91 9855500555',
+    pAddr: 'FC Road, Shivajinagar',
+    pPin: '411001',
+    pLat: 18.5308,
+    pLng: 73.8475,
+    dName: 'Ananya Deshmukh',
+    dPhone: '+91 9866600666',
+    dAddr: 'Bandra Kurla Complex (BKC)',
+    dPin: '400051',
+    dLat: 19.0664,
+    dLng: 72.8687,
+    l: 35, w: 25, h: 15, wt: 2.5,
+    oType: 'B2C', pType: 'COD'
+  }
+];
 
 export default function BookOrder() {
   const navigate = useNavigate();
@@ -14,20 +67,20 @@ export default function BookOrder() {
     payment_type: 'PREPAID',
     pickup_name: 'Aditi Sharma',
     pickup_phone: '+91 9811122334',
-    pickup_address: 'Flat 301, Tower B, Galaxy Heights',
-    pickup_pincode: '110001',
-    pickup_lat: 28.6304,
-    pickup_lng: 77.2177,
-    drop_name: 'Rohit Khanna',
-    drop_phone: '+91 9899988776',
-    drop_address: 'House No. 12, Main Market Road',
-    drop_pincode: '110016',
-    drop_lat: 28.5494,
-    drop_lng: 77.2001,
-    length_cm: 25,
-    width_cm: 20,
-    height_cm: 10,
-    actual_weight_kg: 1.5,
+    pickup_address: 'Flat 402, High Street, Fort',
+    pickup_pincode: '400001',
+    pickup_lat: 18.9322,
+    pickup_lng: 72.8347,
+    drop_name: 'Vikram Seth',
+    drop_phone: '+91 9822200222',
+    drop_address: '100ft Road, 4th Block, Koramangala',
+    drop_pincode: '560034',
+    drop_lat: 12.9352,
+    drop_lng: 77.6245,
+    length_cm: 30,
+    width_cm: 25,
+    height_cm: 15,
+    actual_weight_kg: 2.0,
   });
 
   const [quote, setQuote] = useState(null);
@@ -35,7 +88,6 @@ export default function BookOrder() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Auto-calculate dynamic quote whenever dimensions or pincodes change
   const refreshQuote = async () => {
     if (!form.pickup_pincode || !form.drop_pincode) return;
     try {
@@ -68,6 +120,29 @@ export default function BookOrder() {
     form.order_type, form.payment_type
   ]);
 
+  const handleApplyPreset = (preset) => {
+    setForm({
+      order_type: preset.oType,
+      payment_type: preset.pType,
+      pickup_name: preset.pName,
+      pickup_phone: preset.pPhone,
+      pickup_address: preset.pAddr,
+      pickup_pincode: preset.pPin,
+      pickup_lat: preset.pLat,
+      pickup_lng: preset.pLng,
+      drop_name: preset.dName,
+      drop_phone: preset.dPhone,
+      drop_address: preset.dAddr,
+      drop_pincode: preset.dPin,
+      drop_lat: preset.dLat,
+      drop_lng: preset.dLng,
+      length_cm: preset.l,
+      width_cm: preset.w,
+      height_cm: preset.h,
+      actual_weight_kg: preset.wt,
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -97,21 +172,40 @@ export default function BookOrder() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
       {/* Page Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
-          <Package className="w-7 h-7 text-brand-400" />
-          <span>Book a New Delivery</span>
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-400 mt-1">
-          Auto-zone detection, volumetric weight billing <span className="text-brand-300 font-mono">(L×B×H ÷ 5000)</span>, and intelligent nearest agent auto-assignment.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
+            <Package className="w-7 h-7 text-brand-400" />
+            <span>Book Pan-India Delivery</span>
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            Nationwide zone detection, volumetric billing <span className="text-brand-300 font-mono">(L×B×H ÷ 5000)</span>, and automated nearest driver dispatch.
+          </p>
+        </div>
+
+        {/* Quick Fill Presets */}
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <span className="text-xs text-slate-400 font-semibold flex items-center gap-1">
+            <Globe className="w-3.5 h-3.5 text-indigo-400" /> Quick Fill:
+          </span>
+          {PAN_INDIA_PRESETS.map((p) => (
+            <button
+              key={p.name}
+              type="button"
+              onClick={() => handleApplyPreset(p)}
+              className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-brand-500/50 text-slate-300 hover:text-white text-xs transition"
+            >
+              {p.name.split('(')[0]}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-xs text-rose-300 flex items-center gap-3">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-xs text-rose-300 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 shrink-0 text-rose-400" />
           <span>{error}</span>
         </div>
@@ -195,11 +289,11 @@ export default function BookOrder() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-blue-400" />
-                2. Pickup Origin Details
+                2. Pickup Origin Details (India)
               </h2>
               {quote && (
                 <span className="text-[10px] uppercase font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/30">
-                  Detected: {quote.pickup_zone_name}
+                  {quote.pickup_zone_name}
                 </span>
               )}
             </div>
@@ -239,7 +333,7 @@ export default function BookOrder() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Pickup Pincode</label>
+                <label className="block text-xs font-semibold text-slate-400 mb-1">Pickup Pincode (6 digits)</label>
                 <input
                   type="text"
                   required
@@ -279,11 +373,11 @@ export default function BookOrder() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                3. Delivery Destination Details
+                3. Delivery Destination Details (India)
               </h2>
               {quote && (
                 <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                  Detected: {quote.drop_zone_name}
+                  {quote.drop_zone_name}
                 </span>
               )}
             </div>
@@ -323,7 +417,7 @@ export default function BookOrder() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Delivery Pincode</label>
+                <label className="block text-xs font-semibold text-slate-400 mb-1">Delivery Pincode (6 digits)</label>
                 <input
                   type="text"
                   required

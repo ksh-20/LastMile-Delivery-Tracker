@@ -49,18 +49,22 @@ function MapBounds({ bounds }) {
   const map = useMap();
   useEffect(() => {
     if (bounds && bounds.length > 0) {
-      map.fitBounds(bounds, { padding: [40, 40] });
+      if (bounds.length === 1) {
+        map.setView(bounds[0], 12);
+      } else {
+        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 });
+      }
     }
   }, [bounds, map]);
   return null;
 }
 
 export default function OrderMap({ pickup, drop, agent, height = '360px', interactive = true }) {
-  // Default coordinates if missing
-  const pLat = pickup?.lat || 28.6304;
-  const pLng = pickup?.lng || 77.2177;
-  const dLat = drop?.lat || 28.5244;
-  const dLng = drop?.lng || 77.2167;
+  // Default fallback to center of India if missing
+  const pLat = pickup?.lat || 19.0760;
+  const pLng = pickup?.lng || 72.8777;
+  const dLat = drop?.lat || 12.9716;
+  const dLng = drop?.lng || 77.5946;
   const aLat = agent?.lat;
   const aLng = agent?.lng;
 
@@ -78,8 +82,8 @@ export default function OrderMap({ pickup, drop, agent, height = '360px', intera
   return (
     <div className="relative rounded-2xl overflow-hidden border border-slate-700/60 shadow-xl" style={{ height }}>
       <MapContainer
-        center={[pLat, pLng]}
-        zoom={12}
+        center={[20.5937, 78.9629]}
+        zoom={5}
         scrollWheelZoom={interactive}
         dragging={interactive}
         style={{ height: '100%', width: '100%', background: '#0f172a' }}
@@ -96,7 +100,7 @@ export default function OrderMap({ pickup, drop, agent, height = '360px', intera
             color: '#3b82f6',
             weight: 4,
             dashArray: '8, 8',
-            opacity: 0.8,
+            opacity: 0.85,
           }}
         />
 

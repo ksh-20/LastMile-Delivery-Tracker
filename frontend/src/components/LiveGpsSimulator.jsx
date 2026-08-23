@@ -1,11 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Navigation, Play, Pause, Compass, MapPin, 
-  RefreshCw, Check, Activity, Radio, AlertCircle 
+  RefreshCw, Check, Activity, Radio, AlertCircle, Globe 
 } from 'lucide-react';
 import api from '../api/client';
 
-export default function LiveGpsSimulator({ onLocationUpdated, initialLat = 28.6310, initialLng = 77.2180 }) {
+const MAJOR_INDIAN_HUBS = [
+  { name: 'New Delhi (North)', lat: 28.6139, lng: 77.2090 },
+  { name: 'Mumbai (West)', lat: 19.0760, lng: 72.8777 },
+  { name: 'Bengaluru (South)', lat: 12.9716, lng: 77.5946 },
+  { name: 'Kolkata (East)', lat: 22.5726, lng: 88.3639 },
+  { name: 'Chennai (South)', lat: 13.0827, lng: 80.2707 },
+  { name: 'Hyderabad (South)', lat: 17.3850, lng: 78.4867 },
+  { name: 'Pune (West)', lat: 18.5204, lng: 73.8567 },
+  { name: 'Ahmedabad (West)', lat: 23.0225, lng: 72.5714 },
+  { name: 'Jaipur (North)', lat: 26.9124, lng: 75.7873 },
+  { name: 'Indore (Central)', lat: 22.7196, lng: 75.8577 },
+];
+
+export default function LiveGpsSimulator({ onLocationUpdated, initialLat = 19.0760, initialLng = 72.8777 }) {
   const [lat, setLat] = useState(initialLat);
   const [lng, setLng] = useState(initialLng);
   const [status, setStatus] = useState('AVAILABLE');
@@ -26,7 +39,7 @@ export default function LiveGpsSimulator({ onLocationUpdated, initialLat = 28.63
       });
       setLat(newLat);
       setLng(newLng);
-      setSuccessMsg('GPS coordinates synced with server');
+      setSuccessMsg('GPS telemetry synced with logistics server');
       setTimeout(() => setSuccessMsg(''), 2500);
       if (onLocationUpdated) {
         onLocationUpdated(res.data);
@@ -69,7 +82,6 @@ export default function LiveGpsSimulator({ onLocationUpdated, initialLat = 28.63
     let interval = null;
     if (isSimulating) {
       interval = setInterval(() => {
-        // Slight organic wander (0.0008 deg ~ 90 meters)
         const jitterLat = (Math.random() - 0.48) * 0.0012;
         const jitterLng = (Math.random() - 0.48) * 0.0012;
         setLat((prevLat) => {
@@ -91,26 +103,33 @@ export default function LiveGpsSimulator({ onLocationUpdated, initialLat = 28.63
     await pushLocation(lat, lng, newStatus);
   };
 
+  const handleCityTeleport = (e) => {
+    const city = MAJOR_INDIAN_HUBS.find((c) => c.name === e.target.value);
+    if (city) {
+      pushLocation(city.lat, city.lng);
+    }
+  };
+
   return (
     <div className="glass-card rounded-2xl p-5 border border-slate-700/80 shadow-2xl">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-700/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-700/60">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30">
             <Radio className="w-4 h-4 animate-pulse" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              Live Agent GPS Broadcaster
+              Pan-India Agent GPS Broadcaster
               <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                Real-Time Stream
+                Live GPS
               </span>
             </h3>
-            <p className="text-xs text-slate-400">Stream actual device coordinates or simulate on-field movement</p>
+            <p className="text-xs text-slate-400">Stream real device coordinates or simulate on-field delivery movement</p>
           </div>
         </div>
         
         {/* Availability Toggle */}
-        <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700/60">
+        <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700/60 self-start sm:self-auto">
           {['AVAILABLE', 'BUSY', 'OFFLINE'].map((st) => (
             <button
               key={st}
@@ -132,51 +151,69 @@ export default function LiveGpsSimulator({ onLocationUpdated, initialLat = 28.63
       </div>
 
       {/* Lat/Long display and Quick Actions */}
-      <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Coordinates Pill */}
         <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Current Lat / Long</span>
             <div className="font-mono text-xs font-semibold text-amber-400 mt-0.5">
-              {lat.toFixed(5)}, {lng.toFixed(5)}
+              {lat.toFixed(4)}, {lng.toFixed(4)}
             </div>
           </div>
           <button
             onClick={useBrowserGps}
             title="Use Real Device GPS"
-            className="p-2 rounded-lg bg-brand-500/10 text-brand-400 hover:bg-brand-500/20 border border-brand-500/30 transition-all flex items-center gap-1.5 text-xs font-medium"
+            className="p-2 rounded-lg bg-brand-500/10 text-brand-400 hover:bg-brand-500/20 border border-brand-500/30 transition-all flex items-center gap-1 text-xs font-medium"
           >
-            <Compass className="w-4 h-4" />
-            <span>Use GPS</span>
+            <Compass className="w-3.5 h-3.5" />
+            <span>GPS</span>
           </button>
         </div>
 
+        {/* Quick Indian City Teleport */}
+        <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+          <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider flex items-center gap-1 mb-1">
+            <Globe className="w-3 h-3 text-indigo-400" />
+            <span>Teleport Hub</span>
+          </span>
+          <select
+            onChange={handleCityTeleport}
+            defaultValue=""
+            className="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none"
+          >
+            <option value="" disabled>-- Select Indian Metro --</option>
+            {MAJOR_INDIAN_HUBS.map((c) => (
+              <option key={c.name} value={c.name}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+
         {/* Directional Nudge Pad */}
-        <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex items-center justify-center gap-2">
+        <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex items-center justify-center gap-1.5">
           <span className="text-[10px] uppercase font-semibold text-slate-400 mr-1">Move:</span>
           <button
             onClick={() => nudge(0.002, 0)}
-            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-mono text-slate-300 hover:text-white transition"
+            className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-mono text-slate-300 hover:text-white transition"
           >
-            ▲ North
+            ▲ N
           </button>
           <button
             onClick={() => nudge(-0.002, 0)}
-            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-mono text-slate-300 hover:text-white transition"
+            className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-mono text-slate-300 hover:text-white transition"
           >
-            ▼ South
+            ▼ S
           </button>
           <button
             onClick={() => nudge(0, -0.002)}
-            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-mono text-slate-300 hover:text-white transition"
+            className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-mono text-slate-300 hover:text-white transition"
           >
-            ◀ West
+            ◀ W
           </button>
           <button
             onClick={() => nudge(0, 0.002)}
-            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-mono text-slate-300 hover:text-white transition"
+            className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-mono text-slate-300 hover:text-white transition"
           >
-            ▶ East
+            ▶ E
           </button>
         </div>
 
@@ -184,7 +221,7 @@ export default function LiveGpsSimulator({ onLocationUpdated, initialLat = 28.63
         <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Patrol Simulator</span>
-            <p className="text-xs text-slate-300 mt-0.5">{isSimulating ? 'Moving organically...' : 'Movement Paused'}</p>
+            <p className="text-xs text-slate-300 mt-0.5">{isSimulating ? 'Moving...' : 'Paused'}</p>
           </div>
           <button
             onClick={() => setIsSimulating(!isSimulating)}
@@ -195,7 +232,7 @@ export default function LiveGpsSimulator({ onLocationUpdated, initialLat = 28.63
             }`}
           >
             {isSimulating ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{isSimulating ? 'Stop Patrol' : 'Simulate Drive'}</span>
+            <span>{isSimulating ? 'Stop' : 'Simulate'}</span>
           </button>
         </div>
       </div>
